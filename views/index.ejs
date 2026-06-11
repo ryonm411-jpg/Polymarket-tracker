@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track Elite Whale Positions and Market Consensus on Polymarket in real-time.">
+    <title>Polymarket Whale Tracker - Elite Market Consensus</title>
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="/styles/main.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="brand">
+                <h1>Polymarket Whale Tracker</h1>
+                <p>Analyzing elite whale wallet portfolios and overlapping market positions</p>
+            </div>
+            <div class="header-actions">
+                <span id="last-updated" class="btn" style="cursor: default;">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span id="last-updated-text">
+                        <% if (lastFetchedTime) { %>
+                            <%= new Date(lastFetchedTime).toLocaleTimeString() %>
+                        <% } else { %>
+                            No data loaded
+                        <% } %>
+                    </span>
+                </span>
+                
+                <button id="refresh-btn" class="btn btn-refresh <%= isFetching ? 'loading' : '' %>" <%= isFetching ? 'disabled' : '' %>>
+                    <i class="fa-solid fa-rotate"></i>
+                    <span id="refresh-btn-text"><%= isFetching ? 'Refreshing...' : 'Refresh Data' %></span>
+                </button>
+                
+                <button id="theme-toggle" class="btn theme-toggle-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Bar -->
+        <div class="stats-grid">
+            <div class="stat-card glass-panel">
+                <span class="stat-title">Wallets Monitored</span>
+                <span class="stat-value" id="stat-wallets"><%= walletCount %></span>
+                <span class="stat-desc">Elite Polymarket Whales</span>
+            </div>
+            <div class="stat-card glass-panel">
+                <span class="stat-title">Total Unique Markets</span>
+                <span class="stat-value" id="stat-markets">0</span>
+                <span class="stat-desc">Across all active positions</span>
+            </div>
+            <div class="stat-card glass-panel">
+                <span class="stat-title">Total Capital Invested</span>
+                <span class="stat-value" id="stat-capital">$0</span>
+                <span class="stat-desc">From tracked addresses</span>
+            </div>
+            <div class="stat-card glass-panel">
+                <span class="stat-title">Overlapping consensus</span>
+                <span class="stat-value" id="stat-consensus">0</span>
+                <span class="stat-desc" id="stat-consensus-desc">Markets with 2+ whales</span>
+            </div>
+        </div>
+
+        <!-- Filters Banner -->
+        <div class="glass-panel filters-panel">
+            <!-- Search -->
+            <div class="filter-group">
+                <label for="search-input">Search Market / Outcome</label>
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-input" class="form-input" placeholder="Type title or outcome...">
+                </div>
+            </div>
+
+            <!-- Whale Count -->
+            <div class="filter-group">
+                <label>Minimum Whales</label>
+                <div class="segmented-control" id="whales-filter">
+                    <button class="segment-btn" data-min="1">All</button>
+                    <button class="segment-btn active" data-min="2">2+</button>
+                    <button class="segment-btn" data-min="3">3+</button>
+                    <button class="segment-btn" data-min="4">4+</button>
+                </div>
+            </div>
+
+            <!-- Investment Slider -->
+            <div class="filter-group slider-container">
+                <div class="slider-header">
+                    <span>Min Investment</span>
+                    <span id="investment-value">$0</span>
+                </div>
+                <input type="range" id="investment-slider" class="range-slider" min="0" max="100000" step="500" value="0">
+            </div>
+
+            <!-- Sort By -->
+            <div class="filter-group">
+                <label for="sort-select">Sort By</label>
+                <select id="sort-select" class="form-input">
+                    <option value="whales-desc">Whales Count (High to Low)</option>
+                    <option value="investment-desc">Total Invested (High to Low)</option>
+                    <option value="title-asc">Market Title (A to Z)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Grid/Table Main Panel -->
+        <div class="glass-panel">
+            <div class="table-wrapper">
+                <table class="positions-table" id="positions-table">
+                    <thead>
+                        <tr>
+                            <th class="rank-cell">Rank</th>
+                            <th>Market Title & Outcome</th>
+                            <th>Whales Involved (Stake | Price Entry vs Current Delta)</th>
+                            <th style="text-align: right;">Total Investment</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Skeleton loader initially if data is loading, or server-side rendered contents -->
+                        <% if (isFetching && positions.length === 0) { %>
+                            <% for (let i = 0; i < 4; i++) { %>
+                                <tr class="skeleton-row">
+                                    <td><div class="skeleton-item skeleton-rank"></div></td>
+                                    <td>
+                                        <div class="skeleton-item skeleton-title"></div>
+                                        <div class="skeleton-item skeleton-subtitle"></div>
+                                    </td>
+                                    <td>
+                                        <div class="skeleton-item skeleton-badge"></div>
+                                        <div class="skeleton-item skeleton-badge"></div>
+                                    </td>
+                                    <td><div class="skeleton-item skeleton-money"></div></td>
+                                </tr>
+                            <% } %>
+                        <% } else if (positions.length === 0) { %>
+                            <tr>
+                                <td colspan="4">
+                                    <div class="empty-state">
+                                        <i class="fa-solid fa-chart-line"></i>
+                                        <h3>No Positions Loaded</h3>
+                                        <p>Data is loading in the background. Please wait a moment.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% } else { %>
+                            <!-- Server side pre-render will be replaced/reordered by client script -->
+                            <% positions.sort((a,b) => b.count - a.count).forEach((position, index) => { %>
+                                <tr class="position-row" data-id="<%= index %>">
+                                    <td class="rank-cell">#<%= index + 1 %></td>
+                                    <td class="market-title-cell">
+                                        <div class="market-title"><%= position.title %></div>
+                                        <div class="outcome-badge"><%= position.outcome %></div>
+                                    </td>
+                                    <td>
+                                        <div class="whales-list">
+                                            <% position.whaleStakes.forEach(stake => { %>
+                                                <% 
+                                                    const priceDelta = stake.curPrice - stake.avgPrice;
+                                                    const deltaPercent = stake.avgPrice > 0 ? (priceDelta / stake.avgPrice) * 100 : 0;
+                                                    const sign = priceDelta >= 0 ? '+' : '';
+                                                    const deltaClass = priceDelta > 0.001 ? 'win' : (priceDelta < -0.001 ? 'loss' : 'neutral');
+                                                %>
+                                                <span class="whale-tag">
+                                                    <span class="whale-wallet"><%= stake.wallet %></span>
+                                                    <span class="whale-stake">$<%= Math.round(stake.invested).toLocaleString() %></span>
+                                                    <span class="price-delta-tag <%= deltaClass %>">
+                                                        <%= (stake.avgPrice * 100).toFixed(0) %>¢ → <%= (stake.curPrice * 100).toFixed(0) %>¢ (<%= sign %><%= Math.round(deltaPercent) %>%)
+                                                    </span>
+                                                </span>
+                                            <% }) %>
+                                        </div>
+                                    </td>
+                                    <td class="investment-cell">
+                                        <div>$<%= Math.round(position.totalValue).toLocaleString() %></div>
+                                        <div class="investment-sub"><%= position.count %> <%= position.count > 1 ? 'Whales' : 'Whale' %></div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- JSON script tag to bootstrap initial data to client-side JS -->
+    <script id="initial-data" type="application/json">
+        <%- JSON.stringify(positions) %>
+    </script>
+
+    <!-- Client-Side Routing and Logic -->
+    <script>
+        // State Variables
+        let allPositions = [];
+        let filteredPositions = [];
+        let activeFilters = {
+            search: '',
+            minWhales: 2,
+            minInvestment: 0,
+            sortBy: 'whales-desc'
+        };
+        let isFetchingState = <%= isFetching %>;
+        let pollInterval = null;
+
+        // Elements
+        const searchInput = document.getElementById('search-input');
+        const whalesFilterGroup = document.getElementById('whales-filter');
+        const investmentSlider = document.getElementById('investment-slider');
+        const investmentValue = document.getElementById('investment-value');
+        const sortSelect = document.getElementById('sort-select');
+        const tableBody = document.getElementById('table-body');
+        const refreshBtn = document.getElementById('refresh-btn');
+        const refreshBtnText = document.getElementById('refresh-btn-text');
+        const lastUpdatedText = document.getElementById('last-updated-text');
+        const themeToggle = document.getElementById('theme-toggle');
+
+        // Stats elements
+        const statMarkets = document.getElementById('stat-markets');
+        const statCapital = document.getElementById('stat-capital');
+        const statConsensus = document.getElementById('stat-consensus');
+        const statConsensusDesc = document.getElementById('stat-consensus-desc');
+
+        // Initialize Theme
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        if (currentTheme === 'light') {
+            document.body.classList.add('light-theme');
+            themeToggle.innerHTML = '<i class="fa-solid fa-sun"></i>';
+        } else {
+            themeToggle.innerHTML = '<i class="fa-solid fa-moon"></i>';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-theme');
+            const isLight = document.body.classList.contains('light-theme');
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            themeToggle.innerHTML = isLight ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+        });
+
+        // Parse Initial Data
+        try {
+            const dataScript = document.getElementById('initial-data');
+            allPositions = JSON.parse(dataScript.textContent || '[]');
+            updateMaxInvestmentRange();
+            applyFiltersAndRender();
+        } catch (e) {
+            console.error("Failed to parse initial EJS data", e);
+        }
+
+        // Setup Polling if Server is Fetching or data is empty on launch
+        if (isFetchingState || allPositions.length === 0) {
+            startPolling();
+        }
+
+        // Event Listeners for Filters
+        searchInput.addEventListener('input', (e) => {
+            activeFilters.search = e.target.value.toLowerCase().trim();
+            applyFiltersAndRender();
+        });
+
+        whalesFilterGroup.addEventListener('click', (e) => {
+            const btn = e.target.closest('.segment-btn');
+            if (!btn) return;
+            
+            whalesFilterGroup.querySelectorAll('.segment-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeFilters.minWhales = parseInt(btn.dataset.min, 10);
+            applyFiltersAndRender();
+        });
+
+        investmentSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            activeFilters.minInvestment = val;
+            investmentValue.textContent = '$' + val.toLocaleString();
+            applyFiltersAndRender();
+        });
+
+        sortSelect.addEventListener('change', (e) => {
+            activeFilters.sortBy = e.target.value;
+            applyFiltersAndRender();
+        });
+
+        refreshBtn.addEventListener('click', triggerRefresh);
+
+        // Core Functions
+        function updateMaxInvestmentRange() {
+            if (allPositions.length === 0) return;
+            const maxVal = Math.max(...allPositions.map(p => p.totalValue), 10000);
+            // Round up to nearest 1000
+            const roundedMax = Math.ceil(maxVal / 5000) * 5000;
+            investmentSlider.max = roundedMax;
+            
+            // Set slider header labels
+            investmentValue.textContent = '$' + activeFilters.minInvestment.toLocaleString();
+        }
+
+        function triggerRefresh() {
+            if (refreshBtn.classList.contains('loading')) return;
+            
+            refreshBtn.classList.add('loading');
+            refreshBtn.disabled = true;
+            refreshBtnText.textContent = 'Refreshing...';
+            
+            fetch('/api/refresh', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        startPolling();
+                    } else {
+                        resetRefreshButton();
+                    }
+                })
+                .catch(err => {
+                    console.error("Refresh failed", err);
+                    resetRefreshButton();
+                });
+        }
+
+        function resetRefreshButton() {
+            refreshBtn.classList.remove('loading');
+            refreshBtn.disabled = false;
+            refreshBtnText.textContent = 'Refresh Data';
+        }
+
+        function startPolling() {
+            if (pollInterval) clearInterval(pollInterval);
+            
+            // Immediately start spinner
+            refreshBtn.classList.add('loading');
+            refreshBtn.disabled = true;
+            refreshBtnText.textContent = 'Refreshing...';
+            
+            pollInterval = setInterval(() => {
+                fetch('/api/data')
+                    .then(res => res.json())
+                    .then(data => {
+                        allPositions = data.positions;
+                        isFetchingState = data.isFetching;
+                        
+                        if (data.lastFetchedTime) {
+                            lastUpdatedText.textContent = new Date(data.lastFetchedTime).toLocaleTimeString();
+                        }
+                        
+                        if (data.walletCount !== undefined) {
+                            document.getElementById('stat-wallets').textContent = data.walletCount;
+                        }
+                        
+                        updateMaxInvestmentRange();
+                        applyFiltersAndRender();
+
+                        if (!isFetchingState) {
+                            clearInterval(pollInterval);
+                            pollInterval = null;
+                            resetRefreshButton();
+                        }
+                    })
+                    .catch(err => {
+                        console.error("Polling error", err);
+                    });
+            }, 1500);
+        }
+
+        function applyFiltersAndRender() {
+            // 1. Filter
+            filteredPositions = allPositions.filter(p => {
+                const titleMatch = p.title.toLowerCase().includes(activeFilters.search);
+                const outcomeMatch = p.outcome.toLowerCase().includes(activeFilters.search);
+                const searchMatch = titleMatch || outcomeMatch;
+                const whaleMatch = p.count >= activeFilters.minWhales;
+                const investMatch = p.totalValue >= activeFilters.minInvestment;
+                
+                return searchMatch && whaleMatch && investMatch;
+            });
+
+            // 2. Sort
+            if (activeFilters.sortBy === 'whales-desc') {
+                filteredPositions.sort((a, b) => b.count - a.count || b.totalValue - a.totalValue);
+            } else if (activeFilters.sortBy === 'investment-desc') {
+                filteredPositions.sort((a, b) => b.totalValue - a.totalValue);
+            } else if (activeFilters.sortBy === 'title-asc') {
+                filteredPositions.sort((a, b) => a.title.localeCompare(b.title));
+            }
+
+            // 3. Render Stats
+            renderStats();
+
+            // 4. Render Table
+            renderTable();
+        }
+
+        function renderStats() {
+            statMarkets.textContent = allPositions.length;
+            
+            const totalCap = allPositions.reduce((acc, p) => acc + p.totalValue, 0);
+            statCapital.textContent = '$' + Math.round(totalCap).toLocaleString();
+            
+            const consensusCount = allPositions.filter(p => p.count >= 2).length;
+            statConsensus.textContent = consensusCount;
+            
+            const activeConsensus = filteredPositions.filter(p => p.count >= 2).length;
+            statConsensusDesc.textContent = `Showing ${activeConsensus} in filtered view`;
+        }
+
+        function renderTable() {
+            if (filteredPositions.length === 0) {
+                if (isFetchingState && allPositions.length === 0) {
+                    // Render Skeleton loader
+                    tableBody.innerHTML = getSkeletonRowsHTML();
+                } else {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <h3>No Matching Results</h3>
+                                    <p>Try clearing your search query or adjusting your filters.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+                return;
+            }
+
+            let html = '';
+            filteredPositions.forEach((pos, index) => {
+                let whaleBadges = '';
+                pos.whaleStakes.forEach(stake => {
+                    const priceDelta = stake.curPrice - stake.avgPrice;
+                    const deltaPercent = stake.avgPrice > 0 ? (priceDelta / stake.avgPrice) * 100 : 0;
+                    const sign = priceDelta >= 0 ? '+' : '';
+                    const deltaClass = priceDelta > 0.001 ? 'win' : (priceDelta < -0.001 ? 'loss' : 'neutral');
+                    
+                    whaleBadges += `
+                        <span class="whale-tag">
+                            <span class="whale-wallet" title="${stake.wallet}">${stake.wallet}</span>
+                            <span class="whale-stake">$${Math.round(stake.invested).toLocaleString()}</span>
+                            <span class="price-delta-tag ${deltaClass}">
+                                ${(stake.avgPrice * 100).toFixed(0)}¢ → ${(stake.curPrice * 100).toFixed(0)}¢ (${sign}${Math.round(deltaPercent)}%)
+                            </span>
+                        </span>
+                    `;
+                });
+
+                html += `
+                    <tr class="position-row">
+                        <td class="rank-cell">#${index + 1}</td>
+                        <td class="market-title-cell">
+                            <div class="market-title">${escapeHTML(pos.title)}</div>
+                            <div class="outcome-badge">${escapeHTML(pos.outcome)}</div>
+                        </td>
+                        <td>
+                            <div class="whales-list">
+                                ${whaleBadges}
+                            </div>
+                        </td>
+                        <td class="investment-cell">
+                            <div>$${Math.round(pos.totalValue).toLocaleString()}</div>
+                            <div class="investment-sub">${pos.count} ${pos.count > 1 ? 'Whales' : 'Whale'}</div>
+                        </td>
+                    </tr>
+                `;
+            });
+            tableBody.innerHTML = html;
+        }
+
+        function getSkeletonRowsHTML() {
+            let sHtml = '';
+            for (let i = 0; i < 4; i++) {
+                sHtml += `
+                    <tr class="skeleton-row">
+                        <td><div class="skeleton-item skeleton-rank"></div></td>
+                        <td>
+                            <div class="skeleton-item skeleton-title"></div>
+                            <div class="skeleton-item skeleton-subtitle"></div>
+                        </td>
+                        <td>
+                            <div class="skeleton-item skeleton-badge"></div>
+                            <div class="skeleton-item skeleton-badge"></div>
+                        </td>
+                        <td><div class="skeleton-item skeleton-money"></div></td>
+                    </tr>
+                `;
+            }
+            return sHtml;
+        }
+
+        function escapeHTML(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
