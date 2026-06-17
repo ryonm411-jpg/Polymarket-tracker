@@ -5,14 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Track Elite Whale Positions and Market Consensus on Polymarket in real-time.">
     <title>Polymarket Whale Tracker - Elite Market Consensus</title>
-    <!-- CSS Stylesheet -->
     <link rel="stylesheet" href="/styles/main.css">
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
     <div class="container">
-        <!-- Header -->
         <header>
             <div class="brand">
                 <h1>Polymarket Whale Tracker</h1>
@@ -29,19 +26,15 @@
                         <% } %>
                     </span>
                 </span>
-                
                 <button id="refresh-btn" class="btn btn-refresh <%= isFetching ? 'loading' : '' %>" <%= isFetching ? 'disabled' : '' %>>
                     <i class="fa-solid fa-rotate"></i>
                     <span id="refresh-btn-text"><%= isFetching ? 'Refreshing...' : 'Refresh Data' %></span>
                 </button>
-                
                 <button id="theme-toggle" class="btn theme-toggle-btn" aria-label="Toggle Theme">
                     <i class="fa-solid fa-moon"></i>
                 </button>
             </div>
         </header>
-
-        <!-- Stats Bar -->
         <div class="stats-grid">
             <div class="stat-card glass-panel">
                 <span class="stat-title">Wallets Monitored</span>
@@ -64,10 +57,7 @@
                 <span class="stat-desc" id="stat-consensus-desc">Markets with 2+ whales</span>
             </div>
         </div>
-
-        <!-- Filters Banner -->
         <div class="glass-panel filters-panel">
-            <!-- Search -->
             <div class="filter-group">
                 <label for="search-input">Search Market / Outcome</label>
                 <div class="search-input-wrapper">
@@ -75,8 +65,6 @@
                     <input type="text" id="search-input" class="form-input" placeholder="Type title or outcome...">
                 </div>
             </div>
-
-            <!-- Whale Count -->
             <div class="filter-group">
                 <label>Minimum Whales</label>
                 <div class="segmented-control" id="whales-filter">
@@ -86,8 +74,6 @@
                     <button class="segment-btn" data-min="4">4+</button>
                 </div>
             </div>
-
-            <!-- Investment Slider -->
             <div class="filter-group slider-container">
                 <div class="slider-header">
                     <span>Min Investment</span>
@@ -95,8 +81,6 @@
                 </div>
                 <input type="range" id="investment-slider" class="range-slider" min="0" max="100000" step="500" value="0">
             </div>
-
-            <!-- Sort By -->
             <div class="filter-group">
                 <label for="sort-select">Sort By</label>
                 <select id="sort-select" class="form-input">
@@ -106,8 +90,6 @@
                 </select>
             </div>
         </div>
-
-        <!-- Grid/Table Main Panel -->
         <div class="glass-panel">
             <div class="table-wrapper">
                 <table class="positions-table" id="positions-table">
@@ -120,7 +102,6 @@
                         </tr>
                     </thead>
                     <tbody id="table-body">
-                        <!-- Skeleton loader initially if data is loading, or server-side rendered contents -->
                         <% if (isFetching && positions.length === 0) { %>
                             <% for (let i = 0; i < 4; i++) { %>
                                 <tr class="skeleton-row">
@@ -147,7 +128,6 @@
                                 </td>
                             </tr>
                         <% } else { %>
-                            <!-- Server side pre-render will be replaced/reordered by client script -->
                             <% positions.sort((a,b) => b.count - a.count).forEach((position, index) => { %>
                                 <tr class="position-row" data-id="<%= index %>">
                                     <td class="rank-cell">#<%= index + 1 %></td>
@@ -186,15 +166,10 @@
             </div>
         </div>
     </div>
-
-    <!-- JSON script tag to bootstrap initial data to client-side JS -->
     <script id="initial-data" type="application/json">
         <%- JSON.stringify(positions) %>
     </script>
-
-    <!-- Client-Side Routing and Logic -->
     <script>
-        // State Variables
         let allPositions = [];
         let filteredPositions = [];
         let activeFilters = {
@@ -205,8 +180,6 @@
         };
         let isFetchingState = <%= isFetching %>;
         let pollInterval = null;
-
-        // Elements
         const searchInput = document.getElementById('search-input');
         const whalesFilterGroup = document.getElementById('whales-filter');
         const investmentSlider = document.getElementById('investment-slider');
@@ -217,14 +190,10 @@
         const refreshBtnText = document.getElementById('refresh-btn-text');
         const lastUpdatedText = document.getElementById('last-updated-text');
         const themeToggle = document.getElementById('theme-toggle');
-
-        // Stats elements
         const statMarkets = document.getElementById('stat-markets');
         const statCapital = document.getElementById('stat-capital');
         const statConsensus = document.getElementById('stat-consensus');
         const statConsensusDesc = document.getElementById('stat-consensus-desc');
-
-        // Initialize Theme
         const currentTheme = localStorage.getItem('theme') || 'dark';
         if (currentTheme === 'light') {
             document.body.classList.add('light-theme');
@@ -232,15 +201,12 @@
         } else {
             themeToggle.innerHTML = '<i class="fa-solid fa-moon"></i>';
         }
-
         themeToggle.addEventListener('click', () => {
             document.body.classList.toggle('light-theme');
             const isLight = document.body.classList.contains('light-theme');
             localStorage.setItem('theme', isLight ? 'light' : 'dark');
             themeToggle.innerHTML = isLight ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
         });
-
-        // Parse Initial Data
         try {
             const dataScript = document.getElementById('initial-data');
             allPositions = JSON.parse(dataScript.textContent || '[]');
@@ -249,61 +215,44 @@
         } catch (e) {
             console.error("Failed to parse initial EJS data", e);
         }
-
-        // Setup Polling if Server is Fetching or data is empty on launch
         if (isFetchingState || allPositions.length === 0) {
             startPolling();
         }
-
-        // Event Listeners for Filters
         searchInput.addEventListener('input', (e) => {
             activeFilters.search = e.target.value.toLowerCase().trim();
             applyFiltersAndRender();
         });
-
         whalesFilterGroup.addEventListener('click', (e) => {
             const btn = e.target.closest('.segment-btn');
             if (!btn) return;
-            
             whalesFilterGroup.querySelectorAll('.segment-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             activeFilters.minWhales = parseInt(btn.dataset.min, 10);
             applyFiltersAndRender();
         });
-
         investmentSlider.addEventListener('input', (e) => {
             const val = parseInt(e.target.value, 10);
             activeFilters.minInvestment = val;
             investmentValue.textContent = '$' + val.toLocaleString();
             applyFiltersAndRender();
         });
-
         sortSelect.addEventListener('change', (e) => {
             activeFilters.sortBy = e.target.value;
             applyFiltersAndRender();
         });
-
         refreshBtn.addEventListener('click', triggerRefresh);
-
-        // Core Functions
         function updateMaxInvestmentRange() {
             if (allPositions.length === 0) return;
             const maxVal = Math.max(...allPositions.map(p => p.totalValue), 10000);
-            // Round up to nearest 1000
             const roundedMax = Math.ceil(maxVal / 5000) * 5000;
             investmentSlider.max = roundedMax;
-            
-            // Set slider header labels
             investmentValue.textContent = '$' + activeFilters.minInvestment.toLocaleString();
         }
-
         function triggerRefresh() {
             if (refreshBtn.classList.contains('loading')) return;
-            
             refreshBtn.classList.add('loading');
             refreshBtn.disabled = true;
             refreshBtnText.textContent = 'Refreshing...';
-            
             fetch('/api/refresh', { method: 'POST' })
                 .then(res => res.json())
                 .then(data => {
@@ -318,39 +267,30 @@
                     resetRefreshButton();
                 });
         }
-
         function resetRefreshButton() {
             refreshBtn.classList.remove('loading');
             refreshBtn.disabled = false;
             refreshBtnText.textContent = 'Refresh Data';
         }
-
         function startPolling() {
             if (pollInterval) clearInterval(pollInterval);
-            
-            // Immediately start spinner
             refreshBtn.classList.add('loading');
             refreshBtn.disabled = true;
             refreshBtnText.textContent = 'Refreshing...';
-            
             pollInterval = setInterval(() => {
                 fetch('/api/data')
                     .then(res => res.json())
                     .then(data => {
                         allPositions = data.positions;
                         isFetchingState = data.isFetching;
-                        
                         if (data.lastFetchedTime) {
                             lastUpdatedText.textContent = new Date(data.lastFetchedTime).toLocaleTimeString();
                         }
-                        
                         if (data.walletCount !== undefined) {
                             document.getElementById('stat-wallets').textContent = data.walletCount;
                         }
-                        
                         updateMaxInvestmentRange();
                         applyFiltersAndRender();
-
                         if (!isFetchingState) {
                             clearInterval(pollInterval);
                             pollInterval = null;
@@ -362,20 +302,15 @@
                     });
             }, 1500);
         }
-
         function applyFiltersAndRender() {
-            // 1. Filter
             filteredPositions = allPositions.filter(p => {
                 const titleMatch = p.title.toLowerCase().includes(activeFilters.search);
                 const outcomeMatch = p.outcome.toLowerCase().includes(activeFilters.search);
                 const searchMatch = titleMatch || outcomeMatch;
                 const whaleMatch = p.count >= activeFilters.minWhales;
                 const investMatch = p.totalValue >= activeFilters.minInvestment;
-                
                 return searchMatch && whaleMatch && investMatch;
             });
-
-            // 2. Sort
             if (activeFilters.sortBy === 'whales-desc') {
                 filteredPositions.sort((a, b) => b.count - a.count || b.totalValue - a.totalValue);
             } else if (activeFilters.sortBy === 'investment-desc') {
@@ -383,31 +318,21 @@
             } else if (activeFilters.sortBy === 'title-asc') {
                 filteredPositions.sort((a, b) => a.title.localeCompare(b.title));
             }
-
-            // 3. Render Stats
             renderStats();
-
-            // 4. Render Table
             renderTable();
         }
-
         function renderStats() {
             statMarkets.textContent = allPositions.length;
-            
             const totalCap = allPositions.reduce((acc, p) => acc + p.totalValue, 0);
             statCapital.textContent = '$' + Math.round(totalCap).toLocaleString();
-            
             const consensusCount = allPositions.filter(p => p.count >= 2).length;
             statConsensus.textContent = consensusCount;
-            
             const activeConsensus = filteredPositions.filter(p => p.count >= 2).length;
             statConsensusDesc.textContent = `Showing ${activeConsensus} in filtered view`;
         }
-
         function renderTable() {
             if (filteredPositions.length === 0) {
                 if (isFetchingState && allPositions.length === 0) {
-                    // Render Skeleton loader
                     tableBody.innerHTML = getSkeletonRowsHTML();
                 } else {
                     tableBody.innerHTML = `
@@ -424,7 +349,6 @@
                 }
                 return;
             }
-
             let html = '';
             filteredPositions.forEach((pos, index) => {
                 let whaleBadges = '';
@@ -433,7 +357,6 @@
                     const deltaPercent = stake.avgPrice > 0 ? (priceDelta / stake.avgPrice) * 100 : 0;
                     const sign = priceDelta >= 0 ? '+' : '';
                     const deltaClass = priceDelta > 0.001 ? 'win' : (priceDelta < -0.001 ? 'loss' : 'neutral');
-                    
                     whaleBadges += `
                         <span class="whale-tag">
                             <span class="whale-wallet" title="${stake.wallet}">${stake.wallet}</span>
@@ -444,7 +367,6 @@
                         </span>
                     `;
                 });
-
                 html += `
                     <tr class="position-row">
                         <td class="rank-cell">#${index + 1}</td>
@@ -466,7 +388,6 @@
             });
             tableBody.innerHTML = html;
         }
-
         function getSkeletonRowsHTML() {
             let sHtml = '';
             for (let i = 0; i < 4; i++) {
@@ -487,7 +408,6 @@
             }
             return sHtml;
         }
-
         function escapeHTML(str) {
             return str
                 .replace(/&/g, '&amp;')

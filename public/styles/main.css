@@ -1,7 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
-
 :root {
-    /* Dark Mode variables (Default) */
     --bg-gradient: linear-gradient(135deg, #070913 0%, #0f172a 60%, #1e1b4b 100%);
     --panel-bg: rgba(15, 23, 42, 0.45);
     --panel-border: rgba(255, 255, 255, 0.08);
@@ -31,9 +29,7 @@
     --glass-blur: blur(12px);
     --transition-speed: 0.3s;
 }
-
 body.light-theme {
-    /* Light Mode variables */
     --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 65%, #cbd5e1 100%);
     --panel-bg: rgba(255, 255, 255, 0.45);
     --panel-border: rgba(0, 0, 0, 0.08);
@@ -61,14 +57,11 @@ body.light-theme {
     --scroll-thumb: rgba(0, 0, 0, 0.15);
     --scroll-track: rgba(0, 0, 0, 0.05);
 }
-
-/* Reset & Scrollbar */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
-
 body {
     font-family: 'Inter', sans-serif;
     color: var(--text-primary);
@@ -79,26 +72,20 @@ body {
     transition: background var(--transition-speed) ease, color var(--transition-speed) ease;
     overflow-x: hidden;
 }
-
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
 }
-
 ::-webkit-scrollbar-track {
     background: var(--scroll-track);
 }
-
 ::-webkit-scrollbar-thumb {
     background: var(--scroll-thumb);
     border-radius: 4px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
     background: var(--accent-cyan);
 }
-
-/* Layout Container */
 .container {
     max-width: 1200px;
     margin: 0 auto;
@@ -106,8 +93,6 @@ body {
     flex-direction: column;
     gap: 2rem;
 }
-
-/* Glassmorphic Panel Base */
 .glass-panel {
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
@@ -118,8 +103,6 @@ body {
     padding: 1.5rem;
     transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
 }
-
-/* Header Section */
 header {
     display: flex;
     justify-content: space-between;
@@ -128,12 +111,10 @@ header {
     gap: 1rem;
     padding: 1rem 0;
 }
-
 .brand {
     display: flex;
     flex-direction: column;
 }
-
 .brand h1 {
     font-family: 'Outfit', sans-serif;
     font-size: 2.2rem;
@@ -145,20 +126,16 @@ header {
     display: inline-block;
     filter: drop-shadow(0 2px 8px rgba(6, 182, 212, 0.2));
 }
-
 .brand p {
     font-size: 0.875rem;
     color: var(--text-secondary);
     margin-top: 0.25rem;
 }
-
 .header-actions {
     display: flex;
     align-items: center;
     gap: 1rem;
 }
-
-/* Button & Controls Styling */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -177,35 +154,28 @@ header {
     backdrop-filter: var(--glass-blur);
     outline: none;
 }
-
 .btn:hover {
     border-color: var(--accent-cyan);
     box-shadow: 0 0 12px var(--accent-cyan-glow);
     transform: translateY(-1px);
 }
-
 .btn:active {
     transform: translateY(1px);
 }
-
 .btn-refresh.loading i {
     animation: spin 1s linear infinite;
 }
-
 .theme-toggle-btn {
     border-radius: 50%;
     width: 44px;
     height: 44px;
     padding: 0;
 }
-
-/* Stats Dashboard Grid */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 1.25rem;
 }
-
 .stat-card {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
@@ -216,13 +186,11 @@ header {
     gap: 0.5rem;
     transition: all var(--transition-speed) ease;
 }
-
 .stat-card:hover {
     border-color: var(--panel-border);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
     transform: translateY(-2px);
 }
-
 .stat-title {
     font-size: 0.75rem;
     text-transform: uppercase;
@@ -230,14 +198,12 @@ header {
     color: var(--text-secondary);
     font-weight: 700;
 }
-
 .stat-value {
     font-family: 'Outfit', sans-serif;
     font-size: 1.75rem;
     font-weight: 700;
     color: var(--text-primary);
 }
-
 .stat-desc {
     font-size: 0.75rem;
     color: var(--text-secondary);
@@ -245,21 +211,17 @@ header {
     overflow: hidden;
     text-overflow: ellipsis;
 }
-
-/* Filters Section */
 .filters-panel {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 1.5rem;
     align-items: flex-end;
 }
-
 .filter-group {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
 }
-
 .filter-group label {
     font-size: 0.75rem;
     font-weight: 700;
@@ -267,19 +229,16 @@ header {
     letter-spacing: 0.05em;
     color: var(--text-secondary);
 }
-
 .search-input-wrapper {
     position: relative;
     display: flex;
     align-items: center;
 }
-
 .search-input-wrapper i {
     position: absolute;
     left: 1rem;
     color: var(--text-secondary);
 }
-
 .form-input {
     width: 100%;
     padding: 0.75rem 1rem;
@@ -292,17 +251,13 @@ header {
     outline: none;
     transition: all var(--transition-speed) ease;
 }
-
 .search-input-wrapper .form-input {
     padding-left: 2.5rem;
 }
-
 .form-input:focus {
     border-color: var(--input-focus);
     box-shadow: 0 0 0 3px var(--accent-cyan-glow);
 }
-
-/* Min Whales Segmented Control */
 .segmented-control {
     display: flex;
     background: var(--input-bg);
@@ -310,7 +265,6 @@ header {
     border-radius: 10px;
     padding: 2px;
 }
-
 .segment-btn {
     flex: 1;
     background: transparent;
@@ -323,21 +277,17 @@ header {
     cursor: pointer;
     transition: all var(--transition-speed) ease;
 }
-
 .segment-btn.active {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     color: var(--text-primary);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
-
-/* Investment Slider */
 .slider-container {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
 }
-
 .slider-header {
     display: flex;
     justify-content: space-between;
@@ -345,7 +295,6 @@ header {
     color: var(--text-secondary);
     font-weight: 700;
 }
-
 .range-slider {
     -webkit-appearance: none;
     width: 100%;
@@ -355,7 +304,6 @@ header {
     outline: none;
     margin: 0.5rem 0;
 }
-
 .range-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
@@ -367,26 +315,21 @@ header {
     box-shadow: 0 0 10px var(--accent-cyan-glow);
     transition: transform 0.1s ease;
 }
-
 .range-slider::-webkit-slider-thumb:hover {
     transform: scale(1.2);
 }
-
-/* Table Container & Elements */
 .table-wrapper {
     overflow-x: auto;
     border-radius: 12px;
     border: 1px solid var(--card-border);
     background: var(--card-bg);
 }
-
 .positions-table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
     font-size: 0.875rem;
 }
-
 .positions-table th {
     background: rgba(0, 0, 0, 0.15);
     padding: 1rem 1.25rem;
@@ -398,25 +341,20 @@ header {
     color: var(--text-secondary);
     border-bottom: 1px solid var(--card-border);
 }
-
 .positions-table td {
     padding: 1.25rem;
     border-bottom: 1px solid var(--card-border);
     vertical-align: top;
 }
-
 .positions-table tbody tr {
     transition: background var(--transition-speed) ease;
 }
-
 .positions-table tbody tr:hover {
     background: rgba(255, 255, 255, 0.02);
 }
-
 body.light-theme .positions-table tbody tr:hover {
     background: rgba(0, 0, 0, 0.01);
 }
-
 .rank-cell {
     font-family: 'Outfit', sans-serif;
     font-size: 1.1rem;
@@ -425,11 +363,9 @@ body.light-theme .positions-table tbody tr:hover {
     width: 50px;
     text-align: center;
 }
-
 .market-title-cell {
     max-width: 400px;
 }
-
 .market-title {
     font-size: 0.95rem;
     font-weight: 600;
@@ -437,7 +373,6 @@ body.light-theme .positions-table tbody tr:hover {
     line-height: 1.4;
     margin-bottom: 0.25rem;
 }
-
 .outcome-badge {
     display: inline-flex;
     padding: 0.2rem 0.5rem;
@@ -450,15 +385,12 @@ body.light-theme .positions-table tbody tr:hover {
     text-transform: uppercase;
     letter-spacing: 0.02em;
 }
-
-/* Whales List and Badges */
 .whales-list {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     max-width: 500px;
 }
-
 .whale-tag {
     display: inline-flex;
     align-items: center;
@@ -472,22 +404,18 @@ body.light-theme .positions-table tbody tr:hover {
     cursor: default;
     transition: all var(--transition-speed) ease;
 }
-
 .whale-tag:hover {
     border-color: var(--panel-border);
     transform: translateY(-1px);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
-
 .whale-wallet {
     font-family: monospace;
     font-weight: 600;
 }
-
 .whale-stake {
     color: var(--text-secondary);
 }
-
 .price-delta-tag {
     padding: 0.1rem 0.3rem;
     border-radius: 4px;
@@ -495,25 +423,21 @@ body.light-theme .positions-table tbody tr:hover {
     font-weight: 700;
     border: 1px solid transparent;
 }
-
 .price-delta-tag.win {
     background: var(--badge-win-bg);
     color: var(--badge-win-text);
     border-color: var(--badge-win-border);
 }
-
 .price-delta-tag.loss {
     background: var(--badge-loss-bg);
     color: var(--badge-loss-text);
     border-color: var(--badge-loss-border);
 }
-
 .price-delta-tag.neutral {
     background: var(--badge-neutral-bg);
     color: var(--badge-neutral-text);
     border-color: var(--badge-neutral-border);
 }
-
 .investment-cell {
     font-family: 'Outfit', sans-serif;
     font-weight: 700;
@@ -521,15 +445,12 @@ body.light-theme .positions-table tbody tr:hover {
     text-align: right;
     white-space: nowrap;
 }
-
 .investment-sub {
     font-size: 0.75rem;
     color: var(--text-secondary);
     font-weight: 400;
     margin-top: 0.15rem;
 }
-
-/* Empty State & Loader Skeleton */
 .empty-state {
     padding: 4rem 2rem;
     text-align: center;
@@ -539,23 +460,19 @@ body.light-theme .positions-table tbody tr:hover {
     gap: 1rem;
     color: var(--text-secondary);
 }
-
 .empty-state i {
     font-size: 3rem;
     color: var(--accent-purple);
     opacity: 0.6;
 }
-
 .empty-state h3 {
     font-family: 'Outfit', sans-serif;
     color: var(--text-primary);
     font-size: 1.25rem;
 }
-
 .skeleton-row td {
     padding: 1.5rem 1.25rem;
 }
-
 .skeleton-item {
     background: linear-gradient(90deg, var(--card-border) 25%, var(--panel-border) 50%, var(--card-border) 75%);
     background-size: 200% 100%;
@@ -563,23 +480,19 @@ body.light-theme .positions-table tbody tr:hover {
     border-radius: 6px;
     height: 1.25rem;
 }
-
 .skeleton-rank {
     width: 25px;
     height: 1.5rem;
 }
-
 .skeleton-title {
     width: 80%;
     height: 1.25rem;
     margin-bottom: 0.5rem;
 }
-
 .skeleton-subtitle {
     width: 40%;
     height: 0.85rem;
 }
-
 .skeleton-badge {
     width: 120px;
     height: 1.75rem;
@@ -588,84 +501,66 @@ body.light-theme .positions-table tbody tr:hover {
     margin-right: 0.5rem;
     margin-bottom: 0.5rem;
 }
-
 .skeleton-money {
     width: 90px;
     height: 1.5rem;
     margin-left: auto;
 }
-
-/* Keyframes */
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
-
 @keyframes skeleton-glow {
     0% { background-position: 200% 0; }
     100% { background-position: -200% 0; }
 }
-
-/* Responsive Grid Layout for Mobile */
 @media (max-width: 768px) {
     .brand h1 {
         font-size: 1.75rem;
     }
-    
     header {
         flex-direction: column;
         align-items: flex-start;
     }
-    
     .header-actions {
         width: 100%;
         justify-content: space-between;
     }
-
     .filters-panel {
         grid-template-columns: 1fr;
     }
-
-    /* Hide standard table heads on mobile */
     .positions-table thead {
         display: none;
     }
-
     .positions-table tbody tr {
         display: block;
         padding: 1.25rem;
         border-bottom: 1.5px solid var(--panel-border);
     }
-
     .positions-table td {
         display: block;
         padding: 0.5rem 0;
         border: none;
     }
-
     .rank-cell {
         display: inline-flex;
         width: auto;
         padding-right: 0.5rem;
         float: left;
     }
-
     .market-title-cell {
         max-width: 100%;
     }
-
     .whales-list {
         max-width: 100%;
         margin-top: 0.5rem;
     }
-
     .investment-cell {
         text-align: left;
         margin-top: 0.5rem;
         border-top: 1px solid var(--card-border);
         padding-top: 0.75rem;
     }
-    
     .investment-sub {
         display: inline;
         margin-left: 0.5rem;
